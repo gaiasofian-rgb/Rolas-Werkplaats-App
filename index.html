@@ -257,7 +257,7 @@ function doLogin(){
 function afterAuth(){
   sb('/rest/v1/profiles?select=id,username,display_name,role,location').then(function(r){return r.json();}).then(function(rows){
     if(!rows||!rows.length){throw new Error('geen profiel');}
-    ME=rows[0];PROF=rows;showApp();WEEK=monday(new Date());V=(ME.role==='admin')?'dashboard':'home';
+    var _em=((SESSION&&SESSION.user&&SESSION.user.email)||'').split('@')[0].toLowerCase();ME=rows.filter(function(p){return (p.username||'').toLowerCase()===_em;})[0]||rows[0];PROF=rows;showApp();WEEK=monday(new Date());V=(ME.role==='admin')?'dashboard':'home';
     return loadRefs();
   }).then(function(){renderNav();return loadScreen();}).then(function(){roosterCheck();})
   .catch(function(e){clearSession();showLogin();el('lg-err').textContent='Inloggen mislukt: '+String(e&&e.message||e);});
